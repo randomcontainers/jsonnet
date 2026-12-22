@@ -170,13 +170,13 @@ Each platform image also carries an SPDX SBOM that lists every distro package wi
 docker buildx imagetools inspect ghcr.io/randomcontainers/jsonnet:latest --format '{{ json .SBOM }}'
 ```
 
-go-jsonnet attaches a source tarball, `go-jsonnet-v<version>.tar.gz`, to each release; it is a git archive of the release tag. Its `checksums.txt` covers only the prebuilt binaries, so the SHA-256 in `package.yml` is the digest GitHub records for the tarball. Before compiling, the build checks the tarball against it and checks that the source declares the same version. The Go toolchain is downloaded from Go's release server (dl.google.com, as linked from go.dev/dl) and checked against the SHA-256 in the Dockerfile, and the Go modules come from the Go module proxy and are checked against go-jsonnet's `go.sum`. `buildinfo` records the commit named in the tarball's header and the Go modules.
+go-jsonnet attaches a source tarball, `go-jsonnet-v<version>.tar.gz`, to each release; it is a git archive of the release tag. Its `checksums.txt` covers only the prebuilt binaries, so the SHA-256 in `package.yml` is the digest GitHub records for the tarball. Before compiling, the build checks the tarball against it and checks that the source declares the same version. The Go toolchain is downloaded from Go's release server (dl.google.com, as linked from go.dev/dl) and checked against the SHA-256 in `package.yml` and against its signature, made with Google's Linux package signing key (fingerprint `EB4C 1BFD 4F04 2F6D DDCC EC91 7721 F63B D38B 4796`, kept in [keys/google-linux.gpg](keys/google-linux.gpg)), and the Go modules come from the Go module proxy and are checked against go-jsonnet's `go.sum`. `buildinfo` records the commit named in the tarball's header and the Go modules.
 
 ## Updates
 
 The project checks the releases of [google/go-jsonnet](https://github.com/google/go-jsonnet/releases) every 15 minutes. A release is picked up once it is 24 hours old; pre-releases are skipped. Its source tarball is checked against the digest GitHub records for the release asset, the new version and the tarball's SHA-256 are committed to `package.yml`, and the images are rebuilt. Only the newest release is built; tags of older versions stay as they were last built.
 
-go-jsonnet's own binaries keep the Go release they were built with until the next go-jsonnet release. These images are compiled with the Go release pinned in the Dockerfiles instead, which is raised by hand when Go publishes a security release, and each raise rebuilds the images of the current version. A go-jsonnet release that needs a newer Go than the pin does not build until the pin is raised.
+go-jsonnet's own binaries keep the Go release they were built with until the next go-jsonnet release. These images follow Go's stable releases instead. Each new stable release is committed to `package.yml` once it is a day old, and the images are rebuilt with it. A go-jsonnet release that needs a newer Go than the pinned one does not build until the pin moves.
 
 The images of the current version are also rebuilt when the Ubuntu or Alpine base image changes and at least every 7 days, so distro security fixes reach the current tags.
 
@@ -186,6 +186,10 @@ The images of the current version are also rebuilt when the Ubuntu or Alpine bas
 docker build -f Dockerfile.ubuntu --target slim \
   --build-arg VERSION=<version> \
   --build-arg SOURCE_SHA256=<sha256 from package.yml> \
+  --build-arg GO_AMD64_VERSION=<go-amd64 version from package.yml> \
+  --build-arg GO_AMD64_SHA256=<go-amd64 sha256 from package.yml> \
+  --build-arg GO_ARM64_VERSION=<go-arm64 version from package.yml> \
+  --build-arg GO_ARM64_SHA256=<go-arm64 sha256 from package.yml> \
   -t jsonnet:local .
 ```
 
