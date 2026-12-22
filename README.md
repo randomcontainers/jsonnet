@@ -174,7 +174,7 @@ go-jsonnet attaches a source tarball, `go-jsonnet-v<version>.tar.gz`, to each re
 
 ## Updates
 
-The project checks the releases of [google/go-jsonnet](https://github.com/google/go-jsonnet/releases) every 15 minutes. A release is picked up once it is 24 hours old; pre-releases are skipped. Its source tarball is checked against the digest GitHub records for the release asset, the new version and the tarball's SHA-256 are committed to `package.yml`, and the images are rebuilt. Only the newest release is built; tags of older versions stay as they were last built.
+The project checks the releases of [google/go-jsonnet](https://github.com/google/go-jsonnet/releases) several times a day. A release is picked up once it is 24 hours old; pre-releases are skipped. Its source tarball is checked against the digest GitHub records for the release asset, the new version and the tarball's SHA-256 are committed to `package.yml`, and the images are rebuilt. Only the newest release is built; tags of older versions stay as they were last built.
 
 go-jsonnet's own binaries keep the Go release they were built with until the next go-jsonnet release. These images follow Go's stable releases instead. Each new stable release is committed to `package.yml` once it is a day old, and the images are rebuilt with it. A go-jsonnet release that needs a newer Go than the pinned one does not build until the pin moves.
 
